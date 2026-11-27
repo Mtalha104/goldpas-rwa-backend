@@ -1,0 +1,45 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: goldpas-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-goldpas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-goldpas_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-goldpas_rwa}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-goldpas} -d ${POSTGRES_DB:-goldpas_rwa}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  besu:
+    image: hyperledger/besu:24.7.0
+    container_name: goldpas-besu
+    restart: unless-stopped
+    command:
+      - --network=dev
+      - --miner-enabled
+      - --miner-coinbase=0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+      - --rpc-http-enabled
+      - --rpc-http-host=0.0.0.0
+      - --rpc-http-port=8545
+      - --rpc-http-cors-origins=*
+      - --host-allowlist=*
+      - --min-gas-price=0
+      - --data-path=/var/lib/besu
+    ports:
+      - "8545:8545"
+      - "8546:8546"
+    volumes:
+      - besu_data:/var/lib/besu
+
+volumes:
+  postgres_data:
+  besu_data:
