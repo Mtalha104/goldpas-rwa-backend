@@ -23,3 +23,12 @@ backend/uploads/
 Thumbs.db
 .idea/
 .vscode/
+
+# Separate frontend repository
+frontend/
+
+# Local Hardhat EVM chain build & dependencies
+chain/node_modules/
+chain/artifacts/
+chain/cache/
+chain/state/

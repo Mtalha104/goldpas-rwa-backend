@@ -9,6 +9,7 @@ from backend.db.models import MintRecord, User
 from backend.src.constants.enums import GoldBarStatus
 from backend.src.errors.exceptions import NotFoundError, ValidationError
 from backend.src.modules.gold_custody.dao.gold_custody_dao import GoldCustodyDAO
+from backend.src.modules.portfolio.dao.portfolio_dao import PortfolioDAO
 from backend.src.modules.tokenization.contracts.igld_token_contract import (
     InstitutionalGoldTokenContract,
 )
@@ -76,6 +77,15 @@ class TokenizationService:
             tx_hash=tx_hash,
         )
         await TokenizationDAO.create_mint_record(session, record)
+
+        recipient_user = await PortfolioDAO.get_user_by_wallet(session, recipient)
+        if recipient_user is not None:
+            recipient_holding = await PortfolioDAO.get_or_create_holding(
+                session, recipient_user.id
+            )
+            recipient_holding.igld_balance_grams = (
+                Decimal(str(recipient_holding.igld_balance_grams)) + grams_to_mint
+            )
 
         if already_minted + grams_to_mint >= fine_weight:
             bar.status = GoldBarStatus.MINTED.value

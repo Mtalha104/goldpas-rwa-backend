@@ -5,3 +5,9 @@ __pycache__/
 uploads/
 backend/uploads/
 *.pyc
+frontend/node_modules/
+frontend/dist/
+chain/node_modules/
+chain/artifacts/
+chain/cache/
+chain/state/

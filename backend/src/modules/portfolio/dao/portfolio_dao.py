@@ -3,10 +3,11 @@
 from decimal import Decimal
 from typing import Optional, Sequence
 
-from sqlalchemy import desc, or_, select
+from sqlalchemy import desc, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.db.models import PortfolioHolding, PortfolioTransaction, User
+from backend.db.models import PortfolioHolding, PortfolioTransaction, Role, User
+from backend.src.constants.enums import RoleName
 
 
 class PortfolioDAO:
@@ -37,6 +38,22 @@ class PortfolioDAO:
         return (
             await session.execute(select(User).where(User.email == email))
         ).scalar_one_or_none()
+
+    @staticmethod
+    async def get_user_by_wallet(session: AsyncSession, wallet: str) -> Optional[User]:
+        stmt = select(User).where(func.lower(User.wallet_address) == wallet.lower())
+        return (await session.execute(stmt)).scalar_one_or_none()
+
+    @staticmethod
+    async def get_treasury_admin(session: AsyncSession) -> Optional[User]:
+        stmt = (
+            select(User)
+            .join(Role, User.role_id == Role.id)
+            .where(Role.name == RoleName.TREASURY_ADMIN.value, User.is_active.is_(True))
+            .order_by(User.id.asc())
+            .limit(1)
+        )
+        return (await session.execute(stmt)).scalar_one_or_none()
 
     @staticmethod
     async def record_transaction(

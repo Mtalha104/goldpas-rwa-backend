@@ -1,4 +1,4 @@
-"""Web3 contract gateway with automatic offline mock fallback for unit tests."""
+"""Web3 contract gateway with configurable offline mock fallback for unit tests."""
 
 import hashlib
 import uuid
@@ -7,7 +7,7 @@ from typing import List
 
 from web3 import Web3
 
-from backend.config.settings import get_settings
+from backend.config.settings import Settings, get_settings
 from backend.db.logger import get_logger
 from backend.db.web3_client import web3_client
 from backend.src.errors.exceptions import BlockchainGatewayError
@@ -19,6 +19,8 @@ from backend.src.platform.chain_gateway.abis import (
 )
 
 logger = get_logger("chain_gateway")
+
+WEI_PER_GRAM = Decimal("1000000000000000000")
 
 
 def _to_bytes32(hex_or_text: str) -> bytes:
@@ -40,9 +42,12 @@ class ChainGateway:
     """Facade over the 4 GoldPAS RWA smart contracts."""
 
     def __init__(self) -> None:
-        self.settings = get_settings()
         self._mock_whitelisted: set[str] = set()
         self._mock_frozen: set[str] = set()
+
+    @property
+    def settings(self) -> Settings:
+        return get_settings()
 
     def _use_mock(self) -> bool:
         if web3_client.is_connected():
@@ -128,7 +133,7 @@ class ChainGateway:
 
         Returns (amount_wei, tx_hash).
         """
-        amount_wei = int((grams * Decimal("1000000000000000000")).to_integral_value())
+        amount_wei = int((grams * WEI_PER_GRAM).to_integral_value())
         if self._use_mock():
             tx = _mock_tx_hash(f"mint:{bar_id_hex}:{recipient_wallet}:{amount_wei}")
             logger.info(
@@ -152,11 +157,52 @@ class ChainGateway:
         tx = web3_client.send_contract_tx(fn)
         return amount_wei, tx
 
+    def transfer_igld(
+        self, from_wallet: str, to_wallet: str, grams: Decimal
+    ) -> str:
+        """Execute custodial compliant IGLD transfer via InstitutionalGoldToken.transferFrom."""
+        amount_wei = int((grams * WEI_PER_GRAM).to_integral_value())
+        if self._use_mock():
+            tx = _mock_tx_hash(f"transfer:{from_wallet}:{to_wallet}:{amount_wei}")
+            logger.info(
+                "[MOCK CHAIN] transferFrom(%s, %s, %d wei) -> %s",
+                from_wallet,
+                to_wallet,
+                amount_wei,
+                tx,
+            )
+            return tx
+
+        contract = web3_client.w3.eth.contract(
+            address=Web3.to_checksum_address(self.settings.INSTITUTIONAL_GOLD_TOKEN_ADDRESS),
+            abi=INSTITUTIONAL_GOLD_TOKEN_ABI,
+        )
+        fn = contract.functions.transferFrom(
+            Web3.to_checksum_address(from_wallet),
+            Web3.to_checksum_address(to_wallet),
+            amount_wei,
+        )
+        return web3_client.send_contract_tx(fn)
+
+    def get_igld_balance_wei(self, wallet_address: str) -> int:
+        """Read live IGLD token balance in wei for an account."""
+        if not web3_client.is_connected():
+            return 0
+        contract = web3_client.w3.eth.contract(
+            address=Web3.to_checksum_address(self.settings.INSTITUTIONAL_GOLD_TOKEN_ADDRESS),
+            abi=INSTITUTIONAL_GOLD_TOKEN_ABI,
+        )
+        return int(
+            contract.functions.balanceOf(
+                Web3.to_checksum_address(wallet_address)
+            ).call()
+        )
+
     def burn_for_pkr_redemption(
         self, wallet_address: str, grams: Decimal, voucher_number: str
     ) -> str:
         """Burn IGLD tokens on InstitutionalGoldToken for PKR settlement."""
-        amount_wei = int((grams * Decimal("1000000000000000000")).to_integral_value())
+        amount_wei = int((grams * WEI_PER_GRAM).to_integral_value())
         if self._use_mock():
             tx = _mock_tx_hash(f"burn:{wallet_address}:{voucher_number}:{amount_wei}")
             logger.info(

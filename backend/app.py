@@ -12,6 +12,7 @@ from backend.src.modules.settlement import router as settlement_router
 from backend.src.modules.succession import router as succession_router
 from backend.src.modules.tokenization import router as tokenization_router
 from backend.src.modules.workflow import router as workflow_router
+from backend.src.platform.chain_explorer import router as chain_explorer_router
 from backend.src.platform.core_lookup import router as lookup_router
 from backend.src.platform.iam import router as iam_router
 from backend.src.platform.system_logs import router as logs_router
@@ -42,6 +43,7 @@ def create_app() -> FastAPI:
     app.include_router(iam_router)
     app.include_router(lookup_router)
     app.include_router(logs_router)
+    app.include_router(chain_explorer_router)
     app.include_router(sse_router)
 
     # Domain module routers

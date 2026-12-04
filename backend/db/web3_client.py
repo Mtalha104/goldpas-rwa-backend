@@ -6,7 +6,7 @@ from eth_account import Account
 from eth_account.signers.local import LocalAccount
 from web3 import Web3
 
-from backend.config.settings import get_settings
+from backend.config.settings import Settings, get_settings
 from backend.db.logger import get_logger
 
 logger = get_logger("web3_client")
@@ -16,22 +16,31 @@ class Web3Client:
     """Manages Web3 HTTP provider connection and relayer transaction signing."""
 
     def __init__(self) -> None:
-        self.settings = get_settings()
         self._w3: Optional[Web3] = None
+        self._w3_rpc_url: Optional[str] = None
         self._relayer: Optional[LocalAccount] = None
+        self._relayer_key: Optional[str] = None
+
+    @property
+    def settings(self) -> Settings:
+        return get_settings()
 
     @property
     def w3(self) -> Web3:
-        if self._w3 is None:
+        rpc_url = self.settings.RPC_URL
+        if self._w3 is None or self._w3_rpc_url != rpc_url:
             self._w3 = Web3(
-                Web3.HTTPProvider(self.settings.RPC_URL, request_kwargs={"timeout": 2})
+                Web3.HTTPProvider(rpc_url, request_kwargs={"timeout": 5})
             )
+            self._w3_rpc_url = rpc_url
         return self._w3
 
     @property
     def relayer(self) -> LocalAccount:
-        if self._relayer is None:
-            self._relayer = Account.from_key(self.settings.RELAYER_PRIVATE_KEY)
+        key = self.settings.RELAYER_PRIVATE_KEY
+        if self._relayer is None or self._relayer_key != key:
+            self._relayer = Account.from_key(key)
+            self._relayer_key = key
         return self._relayer
 
     def is_connected(self) -> bool:
@@ -54,9 +63,9 @@ class Web3Client:
         }
         try:
             estimated = tx_func.estimate_gas({"from": self.relayer.address, "value": value})
-            tx_params["gas"] = int(estimated * 1.2)
+            tx_params["gas"] = max(100_000, int(estimated * 1.25))
         except Exception:
-            tx_params["gas"] = 500_000
+            tx_params["gas"] = 600_000
 
         built_tx = tx_func.build_transaction(tx_params)
         signed_tx = self.w3.eth.account.sign_transaction(

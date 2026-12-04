@@ -1,0 +1,124 @@
+{
+  "network": "localhost",
+  "rpcUrl": "http://127.0.0.1:8545",
+  "chainId": 31337,
+  "relayerAddress": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "deployedAt": "2026-12-04T02:30:23.821Z",
+  "latestBlockNumber": 12,
+  "contracts": {
+    "KYCComplianceRegistry": {
+      "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "deployTxHash": "0x286db94e868ef55ffbfee77b2f45cccd002773cf27662c85a7a5c63ee82125f8",
+      "blockNumber": 1,
+      "gasUsed": "597928",
+      "nonce": 0
+    },
+    "GoldVaultRegistry": {
+      "address": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "deployTxHash": "0xc96c30a2af252a0647c5ad9c429fa429f4faeaaf4f104ce19d7b42ceeacbfca0",
+      "blockNumber": 2,
+      "gasUsed": "926150",
+      "nonce": 1
+    },
+    "InstitutionalGoldToken": {
+      "address": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+      "deployTxHash": "0xdcbee7f48dfce68b74d1316fa9a21c8efa44b65731e619516b4dce5121bc7755",
+      "blockNumber": 3,
+      "gasUsed": "2084697",
+      "nonce": 2
+    },
+    "ShariahSuccessionExecutor": {
+      "address": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+      "deployTxHash": "0x0121a93811ca44b518b0150833d0f21c314e505324ad6e843526c6ab33e852fc",
+      "blockNumber": 4,
+      "gasUsed": "1005808",
+      "nonce": 3
+    }
+  },
+  "wiringTransactions": [
+    {
+      "action": "InstitutionalGoldToken.setSuccessionExecutor",
+      "txHash": "0xe5d59c79f1e0e23f98c3b62ef6d6c827b915296e6cfa9610af5288ce41a48555",
+      "blockNumber": 5,
+      "gasUsed": "47284",
+      "nonce": 4
+    }
+  ],
+  "seedTransactions": {
+    "whitelistedUsers": [
+      {
+        "email": "maker@goldpas.pk",
+        "role": "VAULT_MAKER",
+        "walletAddress": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+        "kycHash": "0xee3215f3983a7d2021ad2a7b70609467db50fbc09c07e6f432f0fe37f44f54c2",
+        "txHash": "0x64f85ceaed680a179445498625a98369cba75b57b1dafff70d4ff19216add775",
+        "blockNumber": 6,
+        "gasUsed": "98661",
+        "nonce": 5
+      },
+      {
+        "email": "checker@goldpas.pk",
+        "role": "COMPLIANCE_CHECKER",
+        "walletAddress": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "kycHash": "0xf62fe624e5ea8cbbb6395dfd1603bb0f93bed3ed532c5d77155307a65b2119ef",
+        "txHash": "0x35d270ae843e683d92171cb918b63af41aa9189e1957d1a9d750e46745c4636d",
+        "blockNumber": 7,
+        "gasUsed": "98649",
+        "nonce": 6
+      },
+      {
+        "email": "treasury@goldpas.pk",
+        "role": "TREASURY_ADMIN",
+        "walletAddress": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+        "kycHash": "0x06b3bc559d1d97810064ad00302514aa65178b1a19cd2accb5afa24a622c493b",
+        "txHash": "0x578c58eceba89608762e8965e49afef6293a9def83ee6d20078e2bc99a9395ef",
+        "blockNumber": 8,
+        "gasUsed": "98637",
+        "nonce": 7
+      },
+      {
+        "email": "shariah@goldpas.pk",
+        "role": "SHARIAH_OFFICER",
+        "walletAddress": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+        "kycHash": "0x0db77a7bde94d8a58ce34c7037e81eddb92f3d1993fd3d91341f1c9c118db253",
+        "txHash": "0xa474200adbe70c55c73ced26f6d447e84d98602910f12586a2cbf2673ce9da59",
+        "blockNumber": 9,
+        "gasUsed": "98661",
+        "nonce": 8
+      },
+      {
+        "email": "investor1@goldpas.pk",
+        "role": "INVESTOR",
+        "walletAddress": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+        "kycHash": "0x9f8516e2a444650d4990682f1537f5cbee5d3ed0daf18b1e7473ed80373b69e4",
+        "txHash": "0xf3db36d5fa2dbefc50aeae3c2c9071faeef28920ecf6554c5af811f30a501e46",
+        "blockNumber": 10,
+        "gasUsed": "98661",
+        "nonce": 9
+      },
+      {
+        "email": "investor2@goldpas.pk",
+        "role": "INVESTOR",
+        "walletAddress": "0x976EA74026E726554dB657fA54763abd0C3a0aa9",
+        "kycHash": "0xc32480f957b5663d34ada00037c774349d06c1374e1197747604c6d4aa4f5643",
+        "txHash": "0x43308daf21791f4612439bf826ad8c957935fd7392e4813f0da92315070f80ec",
+        "blockNumber": 11,
+        "gasUsed": "98649",
+        "nonce": 10
+      }
+    ],
+    "verifiedBars": {
+      "ARY-KHI-2026-0001": {
+        "serialNumber": "ARY-KHI-2026-0001",
+        "onchainBarId": "0x8a7d5611198882645678fd5769e896062aaa1db2b5ff36783ac49f3435346344",
+        "fineWeightGrams": "999.9000",
+        "fineWeightMilligrams": 999900,
+        "assayHash": "0x5adb21dd996d4bc5a91bf4d0e043ddb37e987c4ac263233544500d12980c8364",
+        "txHash": "0x670b58772c6da2d5c33576ece78029e81e84cbb6345b1f42657d853d7f7096e1",
+        "blockNumber": 12,
+        "gasUsed": "273723",
+        "nonce": 11
+      }
+    }
+  }
+}
