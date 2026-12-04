@@ -33,7 +33,7 @@ class CoreLookupDAO:
 
     @staticmethod
     async def create_gold_rate(
-        session: AsyncSession, *, pkr_per_gram: Decimal, source: str, updated_by: int
+        session: AsyncSession, *, pkr_per_gram: Decimal, source: str, updated_by: Optional[int]
     ) -> GoldPriceRate:
         rate = GoldPriceRate(pkr_per_gram=pkr_per_gram, source=source, updated_by=updated_by)
         session.add(rate)

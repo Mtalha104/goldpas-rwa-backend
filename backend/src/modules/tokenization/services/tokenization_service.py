@@ -1,6 +1,6 @@
 """Service for 1:1 IGLD token minting against verified gold bars."""
 
-from decimal import Decimal
+from decimal import ROUND_DOWN, Decimal
 from typing import Sequence
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -25,7 +25,7 @@ class TokenizationService:
     async def mint_against_bar(
         session: AsyncSession, *, treasury_admin: User, payload: MintRequestIn
     ) -> MintRecord:
-        bar = await TokenizationDAO.get_bar(session, payload.gold_bar_id)
+        bar = await TokenizationDAO.get_bar(session, payload.gold_bar_id, lock=True)
         if bar is None:
             raise NotFoundError(f"Gold bar {payload.gold_bar_id} not found")
         if bar.status not in {GoldBarStatus.VERIFIED.value, GoldBarStatus.MINTED.value}:
@@ -37,7 +37,8 @@ class TokenizationService:
             raise ValidationError(f"Gold bar '{bar.serial_number}' is encumbered")
 
         already_minted = await TokenizationDAO.get_bar_minted_grams(session, bar.id)
-        fine_weight = Decimal(str(bar.fine_weight_grams))
+        # The chain registers the bar in whole milligrams, so never mint past that cap.
+        fine_weight = Decimal(str(bar.fine_weight_grams)).quantize(Decimal("0.001"), rounding=ROUND_DOWN)
         grams_to_mint = (
             payload.grams
             if payload.grams is not None
@@ -60,6 +61,11 @@ class TokenizationService:
         recipient = payload.recipient_wallet or treasury_admin.wallet_address
         if not recipient:
             raise ValidationError("Recipient wallet address is required for minting")
+        target = await PortfolioDAO.get_user_by_wallet(session, recipient)
+        if target is not None and (target.is_frozen or (
+            target.id != treasury_admin.id and target.kyc_status != "APPROVED"
+        )):
+            raise ValidationError("Cannot mint to a frozen or unverified account")
 
         bar_id_hex = bar.onchain_bar_id or bar.serial_number
         amount_wei, tx_hash = InstitutionalGoldTokenContract.mint_against_bar(
@@ -81,7 +87,7 @@ class TokenizationService:
         recipient_user = await PortfolioDAO.get_user_by_wallet(session, recipient)
         if recipient_user is not None:
             recipient_holding = await PortfolioDAO.get_or_create_holding(
-                session, recipient_user.id
+                session, recipient_user.id, lock=True
             )
             recipient_holding.igld_balance_grams = (
                 Decimal(str(recipient_holding.igld_balance_grams)) + grams_to_mint

@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.db.db_client import get_db_session
 from backend.db.models import User
 from backend.src.constants.enums import RoleName
+from backend.src.errors.exceptions import AuthorizationError
 from backend.src.middlewares.auth import get_current_user
 from backend.src.middlewares.rbac import require_roles
 from backend.src.modules.settlement.controllers.settlement_controller import (
@@ -28,6 +29,8 @@ async def list_redemptions(
     user: User = Depends(get_current_user),
     session: AsyncSession = Depends(get_db_session),
 ):
+    if user.role.name not in {RoleName.INVESTOR.value, RoleName.TREASURY_ADMIN.value, RoleName.COMPLIANCE_CHECKER.value}:
+        raise AuthorizationError("Only investors, Treasury and Compliance can view cash-outs")
     uid = user.id if user.role.name == RoleName.INVESTOR.value else None
     return await SettlementController.list_redemptions(
         session, user_id=uid, status=status

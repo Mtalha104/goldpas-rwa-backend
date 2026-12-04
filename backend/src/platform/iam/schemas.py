@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, computed_field
 
 
 class LoginRequest(BaseModel):
@@ -32,6 +32,12 @@ class UserOut(BaseModel):
     is_frozen: bool
     is_active: bool
     created_at: datetime
+    kyc_doc_path: Optional[str] = Field(default=None, exclude=True)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def has_kyc_document(self) -> bool:
+        return bool(self.kyc_doc_path)
 
 
 class TokenResponse(BaseModel):

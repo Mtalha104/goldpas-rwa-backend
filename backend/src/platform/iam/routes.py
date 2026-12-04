@@ -3,6 +3,7 @@
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
+from fastapi.responses import FileResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.db.db_client import get_db_session
@@ -75,6 +76,16 @@ async def submit_kyc(
         wallet_address=wallet_address,
         kyc_file=kyc_file,
     )
+
+
+@router.get("/kyc/{user_id}/document")
+async def get_kyc_document(
+    user_id: int,
+    _: User = Depends(require_roles(RoleName.COMPLIANCE_CHECKER, RoleName.SHARIAH_OFFICER)),
+    session: AsyncSession = Depends(get_db_session),
+):
+    """Compliance only: stream the applicant's uploaded CNIC photo or scan."""
+    return await IAMController.kyc_document(session, user_id=user_id)
 
 
 @router.post("/kyc/{user_id}/review", response_model=UserOut)

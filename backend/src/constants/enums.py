@@ -63,3 +63,5 @@ class HeirRelationship(str, Enum):
     DAUGHTER = "DAUGHTER"
     FATHER = "FATHER"
     MOTHER = "MOTHER"
+    BROTHER = "BROTHER"  # full brother
+    SISTER = "SISTER"  # full sister

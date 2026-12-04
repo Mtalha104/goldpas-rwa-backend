@@ -13,9 +13,11 @@ from backend.src.constants.enums import RoleName
 class PortfolioDAO:
     @staticmethod
     async def get_or_create_holding(
-        session: AsyncSession, user_id: int
+        session: AsyncSession, user_id: int, *, lock: bool = False
     ) -> PortfolioHolding:
         stmt = select(PortfolioHolding).where(PortfolioHolding.user_id == user_id)
+        if lock:
+            stmt = stmt.with_for_update()
         holding = (await session.execute(stmt)).scalar_one_or_none()
         if holding is None:
             holding = PortfolioHolding(

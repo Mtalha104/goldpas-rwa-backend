@@ -30,7 +30,7 @@ class Web3Client:
         rpc_url = self.settings.RPC_URL
         if self._w3 is None or self._w3_rpc_url != rpc_url:
             self._w3 = Web3(
-                Web3.HTTPProvider(rpc_url, request_kwargs={"timeout": 5})
+                Web3.HTTPProvider(rpc_url, request_kwargs={"timeout": self.settings.RPC_TIMEOUT_SECONDS})
             )
             self._w3_rpc_url = rpc_url
         return self._w3
@@ -51,6 +51,20 @@ class Web3Client:
             logger.debug("Web3 node not reachable: %s", exc)
             return False
 
+    def _fee_params(self) -> dict:
+        """Gas pricing: free on the local Hardhat/Besu chain, EIP-1559 market fees elsewhere."""
+        if self.settings.CHAIN_ID in (31337, 1337) or self.settings.CHAIN_FREE_GAS:
+            return {"gasPrice": 0}
+        latest = self.w3.eth.get_block("latest")
+        base_fee = latest.get("baseFeePerGas")
+        if base_fee is None:  # pre-London chains
+            return {"gasPrice": int(self.w3.eth.gas_price * 1.2)}
+        try:
+            priority = int(self.w3.eth.max_priority_fee)
+        except Exception:
+            priority = Web3.to_wei(1.5, "gwei")
+        return {"maxPriorityFeePerGas": priority, "maxFeePerGas": int(base_fee) * 2 + priority}
+
     def send_contract_tx(self, tx_func, value: int = 0) -> str:
         """Build, sign, broadcast, and wait for a contract transaction."""
         nonce = self.w3.eth.get_transaction_count(self.relayer.address, "pending")
@@ -58,8 +72,8 @@ class Web3Client:
             "from": self.relayer.address,
             "nonce": nonce,
             "chainId": self.settings.CHAIN_ID,
-            "gasPrice": 0,  # Hardhat / Besu min-gas-price=0
             "value": value,
+            **self._fee_params(),
         }
         try:
             estimated = tx_func.estimate_gas({"from": self.relayer.address, "value": value})
@@ -72,10 +86,18 @@ class Web3Client:
             built_tx, private_key=self.settings.RELAYER_PRIVATE_KEY
         )
         tx_hash_bytes = self.w3.eth.send_raw_transaction(signed_tx.raw_transaction)
-        receipt = self.w3.eth.wait_for_transaction_receipt(tx_hash_bytes, timeout=30)
+        receipt = self.w3.eth.wait_for_transaction_receipt(
+            tx_hash_bytes, timeout=self.settings.CHAIN_TX_TIMEOUT_SECONDS, poll_latency=1
+        )
         if receipt.get("status", 0) != 1:
-            raise RuntimeError(f"On-chain transaction reverted: {tx_hash_bytes.hex()}")
-        return Web3.to_hex(tx_hash_bytes)
+            from backend.src.errors.exceptions import BlockchainGatewayError
+
+            raise BlockchainGatewayError(f"On-chain transaction reverted: {Web3.to_hex(tx_hash_bytes)}")
+        tx_hex = Web3.to_hex(tx_hash_bytes)
+        from backend.db.chain_tracking import note_sent
+
+        note_sent(tx_hex)
+        return tx_hex
 
 
 web3_client = Web3Client()

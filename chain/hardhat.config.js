@@ -128,6 +128,16 @@ module.exports = {
       chainId: 31337,
       gasPrice: 0,
     },
+    // Public testnet. Set SEPOLIA_RPC_URL (Alchemy/Infura) and RELAYER_PRIVATE_KEY in your shell.
+    ...(process.env.SEPOLIA_RPC_URL
+      ? {
+          sepolia: {
+            url: process.env.SEPOLIA_RPC_URL,
+            chainId: 11155111,
+            accounts: process.env.RELAYER_PRIVATE_KEY ? [process.env.RELAYER_PRIVATE_KEY] : [],
+          },
+        }
+      : {}),
   },
   paths: {
     sources: "./contracts",

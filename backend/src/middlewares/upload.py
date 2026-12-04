@@ -1,4 +1,4 @@
-"""Secure local file upload & SHA-256 hashing helpers."""
+"""Secure file upload & SHA-256 hashing helpers (local disk or Supabase Storage)."""
 
 import hashlib
 import uuid
@@ -38,11 +38,9 @@ async def save_upload_with_sha256(
         )
 
     sha256_hex = hashlib.sha256(content).hexdigest()
-    target_dir = settings.upload_base_path / category
-    target_dir.mkdir(parents=True, exist_ok=True)
-    stored_name = f"{uuid.uuid4().hex}_{Path(filename).stem[:40]}{ext}"
-    target_path = target_dir / stored_name
-    target_path.write_bytes(content)
+    safe_stem = "".join(ch for ch in Path(filename).stem[:40] if ch.isalnum() or ch in "-_") or "document"
+    stored_name = f"{uuid.uuid4().hex}_{safe_stem}{ext}"
+    from backend.src.platform.storage import put_object
 
-    rel_path = f"uploads/{category}/{stored_name}"
+    rel_path = await put_object(category, stored_name, content)
     return rel_path, sha256_hex

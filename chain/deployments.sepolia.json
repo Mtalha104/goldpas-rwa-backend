@@ -1,0 +1,33 @@
+{
+  "network": "sepolia",
+  "chainId": 11155111,
+  "relayerAddress": "0xDF89ebb280165a58DA4EF0771eaD0fddb9331b1b",
+  "deployedAt": "2026-12-04T19:16:25.596Z",
+  "contracts": {
+    "KYCComplianceRegistry": {
+      "address": "0x8F5E84254b042fA71FE794cD872d693c7C9aB118",
+      "deployTxHash": "0x20607fc0c0d049effdedd554b81b6c13b34ee2cf2e8690f5aeb1594cd098abcb",
+      "blockNumber": 12271327,
+      "gasUsed": "3782432"
+    },
+    "GoldVaultRegistry": {
+      "address": "0xB243bB50C18f345Ec70Ab10370DCc77eA2DbAFB6",
+      "deployTxHash": "0x14334cfe8014a0a4ee7a464d520a49549e35d5ebed57bbab5ad8011f3c115b6a",
+      "blockNumber": 12271328,
+      "gasUsed": "6354070"
+    },
+    "InstitutionalGoldToken": {
+      "address": "0x474fe632C1a265cf4fd7f603AcFaCA98962E8200",
+      "deployTxHash": "0x6c63dd7d0c89b9815e09251e5e6716223e95542c27a429636a506ececbbeab27",
+      "blockNumber": 12271329,
+      "gasUsed": "14637117"
+    },
+    "ShariahSuccessionExecutor": {
+      "address": "0x6e8De0B68945020056C5d7063c8A127B0c1B39E4",
+      "deployTxHash": "0x87f1d4cc513c6fc2849dc8e50f70d11797c1986177afbbc68534256564f11a54",
+      "blockNumber": 12271330,
+      "gasUsed": "6889972"
+    }
+  },
+  "whitelisted": []
+}

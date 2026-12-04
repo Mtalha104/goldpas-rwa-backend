@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "backend/app.py": {
+      "maxDuration": 300,
+      "excludeFiles": "{chain/**,docs/**,backend/tests/**,backend/uploads/**,backend/migrations/**,backend/seeds/**,.venv/**,backend/.venv/**,**/__pycache__/**,**/*.env*}"
+    }
+  },
+  "crons": [
+    { "path": "/api/cron/settle-payouts", "schedule": "0 3 * * *" }
+  ]
+}

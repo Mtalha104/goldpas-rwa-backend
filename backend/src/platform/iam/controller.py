@@ -58,3 +58,7 @@ class IAMController:
             target_user_id=target_user_id,
             payload=payload,
         )
+
+    @staticmethod
+    async def kyc_document(session: AsyncSession, *, user_id: int):
+        return await IAMService.kyc_document(session, user_id=user_id)

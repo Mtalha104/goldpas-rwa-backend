@@ -412,7 +412,7 @@ class ChainExplorerService:
 
             fin_status = "COMPLETED"
             fin_ts = _iso(fin_dt)
-            fin_actor = rec.finalized_actor or rec.actor_email or "GoldPAS Audit Ledger"
+            fin_actor = rec.finalized_actor or rec.actor_email or "Amanat Audit Ledger"
             fin_detail = rec.finalized_detail or (
                 f"Receipt verified & persisted in PostgreSQL audit ledger "
                 f"({onchain.confirmations} confirmation{'s' if onchain.confirmations != 1 else ''})"
@@ -427,7 +427,7 @@ class ChainExplorerService:
             )
             fin_status = "FAILED"
             fin_ts = _iso(fin_dt)
-            fin_actor = "GoldPAS Audit Ledger"
+            fin_actor = "Amanat Audit Ledger"
             fin_detail = "Ledger settlement halted due to on-chain revert"
         else:
             mined_status = "PENDING"
@@ -437,7 +437,7 @@ class ChainExplorerService:
 
             fin_status = "PENDING"
             fin_ts = None
-            fin_actor = "GoldPAS Audit Ledger"
+            fin_actor = "Amanat Audit Ledger"
             fin_detail = "Recorded in off-chain database; awaiting on-chain block confirmation"
 
         return [
@@ -664,7 +664,7 @@ class ChainExplorerService:
                         "Compliance Checker approved CNIC, IBAN & AML screening for EVM whitelist"
                     ),
                     finalized_at=reviewed_dt,
-                    finalized_actor=reviewer.email if reviewer else "GoldPAS IAM",
+                    finalized_actor=reviewer.email if reviewer else "Amanat IAM",
                     finalized_detail=(
                         f"Wallet {u.wallet_address} marked APPROVED & whitelisted on KYCComplianceRegistry"
                     ),
@@ -730,7 +730,7 @@ class ChainExplorerService:
                     ),
                     finalized_at=ver_dt,
                     finalized_actor=(
-                        checker.email if checker else "GoldPAS Vault Custody"
+                        checker.email if checker else "Amanat Vault Custody"
                     ),
                     finalized_detail=(
                         f"Bar {bar.serial_number} ({_fmt_grams(fine_g)}g) anchored on GoldVaultRegistry"
@@ -773,7 +773,7 @@ class ChainExplorerService:
                         f"Verified 1:1 vault reserve backing & recipient whitelist ({m.recipient_wallet[:10]}...)"
                     ),
                     finalized_at=mint_dt,
-                    finalized_actor=minter.email if minter else "GoldPAS Treasury",
+                    finalized_actor=minter.email if minter else "Amanat Treasury",
                     finalized_detail=(
                         f"Minted {_fmt_grams(grams)}g IGLD to {m.recipient_wallet[:10]}... & updated bar custody ledger"
                     ),
@@ -840,7 +840,7 @@ class ChainExplorerService:
                     compliance_actor="KYC & Transfer Rule Guard",
                     compliance_detail=comp_detail,
                     finalized_at=ptx_dt,
-                    finalized_actor=actor_email or "GoldPAS Portfolio",
+                    finalized_actor=actor_email or "Amanat Portfolio",
                     finalized_detail=fin_detail,
                     default_contract_name="InstitutionalGoldToken",
                     priority=2,
@@ -869,7 +869,7 @@ class ChainExplorerService:
                 )
             else:
                 fin_dt = red_dt
-                fin_actor = investor.email if investor else "GoldPAS Settlement"
+                fin_actor = investor.email if investor else "Amanat Settlement"
                 fin_detail = (
                     f"Burned {_fmt_grams(grams)}g IGLD under voucher {red.voucher_number}; "
                     f"PKR {_fmt_pkr(net_pkr)} bank payout queued"

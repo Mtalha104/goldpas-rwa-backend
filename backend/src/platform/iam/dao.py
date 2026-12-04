@@ -2,7 +2,7 @@
 
 from typing import Optional, Sequence
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -26,9 +26,9 @@ class IAMDAO:
         stmt = (
             select(User)
             .options(selectinload(User.role))
-            .where(User.wallet_address == wallet_address)
+            .where(func.lower(User.wallet_address) == (wallet_address or "").lower())
         )
-        return (await session.execute(stmt)).scalar_one_or_none()
+        return (await session.execute(stmt)).scalars().first()
 
     @staticmethod
     async def list_users(

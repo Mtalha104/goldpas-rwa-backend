@@ -13,7 +13,7 @@ class BuyFractionalGoldIn(BaseModel):
 
 class P2PTransferIn(BaseModel):
     recipient_email: EmailStr
-    grams: Decimal = Field(..., gt=0)
+    grams: Decimal = Field(..., gt=0, decimal_places=4)
 
 
 class PortfolioTransactionOut(BaseModel):
@@ -33,7 +33,12 @@ class PortfolioTransactionOut(BaseModel):
 class PortfolioSummaryOut(BaseModel):
     user_id: int
     igld_balance_grams: Decimal
-    pkr_invested: Decimal
+    pkr_invested: Decimal  # legacy: lifetime rupees spent buying (never reduced by cash-outs)
     current_rate_pkr_per_gram: Decimal
     current_value_pkr: Decimal
+    cost_basis_pkr: Decimal = Decimal("0")  # what the gold you still hold cost you
+    unrealized_pnl_pkr: Decimal = Decimal("0")  # value now minus cost basis
+    realized_pnl_pkr: Decimal = Decimal("0")  # gain/loss locked in by cash-outs
+    total_bought_pkr: Decimal = Decimal("0")
+    total_cashed_out_pkr: Decimal = Decimal("0")
     transactions: List[PortfolioTransactionOut]

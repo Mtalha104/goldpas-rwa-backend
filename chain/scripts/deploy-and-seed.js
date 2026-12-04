@@ -7,8 +7,13 @@ function sha256Hex(input) {
   return "0x" + crypto.createHash("sha256").update(input, "utf8").digest("hex");
 }
 
-const RELAYER_PRIVATE_KEY =
-  "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
+// Public Hardhat test key: allowed ONLY on the local hardhat/localhost network.
+const HARDHAT_DEV_KEY = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
+const IS_LOCAL = ["hardhat", "localhost"].includes(hre.network.name);
+const RELAYER_PRIVATE_KEY = process.env.RELAYER_PRIVATE_KEY || (IS_LOCAL ? HARDHAT_DEV_KEY : "");
+if (!RELAYER_PRIVATE_KEY) {
+  throw new Error(`Set RELAYER_PRIVATE_KEY to deploy on network '${hre.network.name}'`);
+}
 
 const EXPECTED_ADDRESSES = {
   KYCComplianceRegistry: "0x5FbDB2315678afecb367f032d93F642f64180aa3",

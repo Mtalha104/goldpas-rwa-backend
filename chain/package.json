@@ -7,7 +7,8 @@
     "compile": "hardhat compile",
     "test": "hardhat test",
     "node": "hardhat node --hostname 127.0.0.1 --port 8545",
-    "deploy:local": "hardhat run scripts/deploy-and-seed.js --network localhost"
+    "deploy:local": "hardhat run scripts/deploy-and-seed.js --network localhost",
+    "deploy:sepolia": "hardhat run scripts/deploy-production.js --network sepolia"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",

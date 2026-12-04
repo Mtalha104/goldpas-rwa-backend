@@ -2,7 +2,7 @@
 
 from datetime import datetime
 from decimal import Decimal
-from typing import List
+from typing import List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -49,6 +49,22 @@ class GoldPriceRateOut(BaseModel):
     pkr_per_gram: Decimal
     source: str
     effective_at: datetime
+
+
+class LiveGoldQuoteOut(BaseModel):
+    """Current world-market price of 24K gold converted to PKR."""
+
+    pkr_per_gram: Decimal
+    pkr_per_tola: Decimal
+    pkr_per_ounce: Decimal
+    xau_usd: Optional[Decimal]
+    usd_pkr: Optional[Decimal]
+    premium_pct: Decimal
+    provider: str
+    market_time: Optional[str]
+    fetched_at: datetime
+    mode: str
+    refresh_seconds: int
 
 
 class UpdateGoldRateIn(BaseModel):

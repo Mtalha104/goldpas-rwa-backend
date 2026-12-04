@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 class MintRequestIn(BaseModel):
     gold_bar_id: int
     grams: Optional[Decimal] = Field(
-        default=None, gt=0, description="Defaults to remaining unminted bar fine weight"
+        default=None, gt=0, decimal_places=3, description="Defaults to remaining unminted bar fine weight"
     )
     recipient_wallet: Optional[str] = Field(
         default=None, description="Defaults to Treasury wallet"

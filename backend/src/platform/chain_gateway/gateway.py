@@ -2,7 +2,7 @@
 
 import hashlib
 import uuid
-from decimal import Decimal
+from decimal import ROUND_DOWN, Decimal
 from typing import List
 
 from web3 import Web3
@@ -104,7 +104,7 @@ class ChainGateway:
         Returns (onchain_bar_id, tx_hash).
         """
         onchain_bar_id = "0x" + hashlib.sha256(serial_number.encode("utf-8")).hexdigest()
-        fine_milligrams = int((fine_weight_grams * Decimal("1000")).to_integral_value())
+        fine_milligrams = int((fine_weight_grams * Decimal("1000")).to_integral_value(rounding=ROUND_DOWN))
 
         if self._use_mock():
             tx = _mock_tx_hash(f"registerBar:{serial_number}")
@@ -197,6 +197,18 @@ class ChainGateway:
                 Web3.to_checksum_address(wallet_address)
             ).call()
         )
+
+    def is_tx_confirmed(self, tx_hash: str) -> bool:
+        """True only when the transaction is mined with a success status on the real chain."""
+        if not tx_hash:
+            return False
+        if not web3_client.is_connected():
+            return False
+        try:
+            receipt = web3_client.w3.eth.get_transaction_receipt(tx_hash)
+        except Exception:  # unknown / not yet mined
+            return False
+        return bool(receipt and receipt.get("status") == 1)
 
     def burn_for_pkr_redemption(
         self, wallet_address: str, grams: Decimal, voucher_number: str

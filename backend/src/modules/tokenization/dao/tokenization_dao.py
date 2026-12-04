@@ -12,10 +12,11 @@ from backend.src.constants.enums import RedemptionStatus
 
 class TokenizationDAO:
     @staticmethod
-    async def get_bar(session: AsyncSession, bar_id: int) -> Optional[GoldBar]:
-        return (
-            await session.execute(select(GoldBar).where(GoldBar.id == bar_id))
-        ).scalar_one_or_none()
+    async def get_bar(session: AsyncSession, bar_id: int, *, lock: bool = False) -> Optional[GoldBar]:
+        stmt = select(GoldBar).where(GoldBar.id == bar_id)
+        if lock:
+            stmt = stmt.with_for_update()
+        return (await session.execute(stmt)).scalar_one_or_none()
 
     @staticmethod
     async def get_bar_minted_grams(session: AsyncSession, bar_id: int) -> Decimal:

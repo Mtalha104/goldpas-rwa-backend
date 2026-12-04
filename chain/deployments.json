@@ -3,33 +3,33 @@
   "rpcUrl": "http://127.0.0.1:8545",
   "chainId": 31337,
   "relayerAddress": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
-  "deployedAt": "2026-12-04T02:30:23.821Z",
+  "deployedAt": "2026-12-04T14:13:12.949Z",
   "latestBlockNumber": 12,
   "contracts": {
     "KYCComplianceRegistry": {
       "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
-      "deployTxHash": "0x286db94e868ef55ffbfee77b2f45cccd002773cf27662c85a7a5c63ee82125f8",
+      "deployTxHash": "0x763848ce0c828d4be7b79e1bc640619232e72727836806bd2e8dc8c06cd16419",
       "blockNumber": 1,
       "gasUsed": "597928",
       "nonce": 0
     },
     "GoldVaultRegistry": {
       "address": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
-      "deployTxHash": "0xc96c30a2af252a0647c5ad9c429fa429f4faeaaf4f104ce19d7b42ceeacbfca0",
+      "deployTxHash": "0x725331497c998ce14b03ebd8289971b09d46ec1a5d52ef2eaf0e39cf06e6e9c6",
       "blockNumber": 2,
       "gasUsed": "926150",
       "nonce": 1
     },
     "InstitutionalGoldToken": {
       "address": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
-      "deployTxHash": "0xdcbee7f48dfce68b74d1316fa9a21c8efa44b65731e619516b4dce5121bc7755",
+      "deployTxHash": "0xad0aca47bb8eaee909df790305ddad4bfdf6e716f57e4262e0863db65611cf83",
       "blockNumber": 3,
-      "gasUsed": "2084697",
+      "gasUsed": "2084709",
       "nonce": 2
     },
     "ShariahSuccessionExecutor": {
       "address": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
-      "deployTxHash": "0x0121a93811ca44b518b0150833d0f21c314e505324ad6e843526c6ab33e852fc",
+      "deployTxHash": "0xccec8d78ec13d182e57617ed71891c7cc75314a610d38493f0441f7bb587d690",
       "blockNumber": 4,
       "gasUsed": "1005808",
       "nonce": 3

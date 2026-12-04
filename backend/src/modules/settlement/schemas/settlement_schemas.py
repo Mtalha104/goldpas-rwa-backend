@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class RedeemRequestIn(BaseModel):
-    grams: Decimal = Field(..., gt=0)
+    grams: Decimal = Field(..., gt=0, decimal_places=4)
     bank_code: str = Field(..., min_length=2, max_length=32)
     iban: Optional[str] = Field(default=None, min_length=10, max_length=64)
 

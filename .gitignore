@@ -32,3 +32,9 @@ chain/node_modules/
 chain/artifacts/
 chain/cache/
 chain/state/
+
+# Any environment file variant (keep only the examples)
+.env.*
+backend/.env.*
+!.env.example
+!backend/.env.example
