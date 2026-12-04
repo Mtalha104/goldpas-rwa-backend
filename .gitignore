@@ -38,3 +38,5 @@ chain/state/
 backend/.env.*
 !.env.example
 !backend/.env.example
+.vercel
+.env*

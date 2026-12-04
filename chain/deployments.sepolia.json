@@ -29,5 +29,30 @@
       "gasUsed": "6889972"
     }
   },
-  "whitelisted": []
+  "whitelisted": [
+    {
+      "wallet": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "txHash": "0x6e7bdbfe7d1b31ffdaa81c3d6814c43be825dedbd90e7b5c16a231f4e4a3c3bc"
+    },
+    {
+      "wallet": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "txHash": "0xf7846eb734edf139e264f7ca450c58cb1b5947e71fc06896964753bdeebe0cda"
+    },
+    {
+      "wallet": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+      "txHash": "0x2090462ce1b11a8710a00cd092ef95ad565a8bfe7473c532d4617d6f9bf34da6"
+    },
+    {
+      "wallet": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "txHash": "0x1a64b51b3f3748653dee6abe96c089af065b144a77026b8efdf63ccd9cf5f5c4"
+    },
+    {
+      "wallet": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+      "txHash": "0xb3dd6b7781c5599bbbf7f9fd4b4c00bdc40fa0d6109c739dc3360e7372b37ea8"
+    },
+    {
+      "wallet": "0x976EA74026E726554dB657fA54763abd0C3a0aa9",
+      "txHash": "0x318537ce8235592ee41a2b8d8a7829e0ef146031e20565a7347a970753745ad5"
+    }
+  ]
 }
